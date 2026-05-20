@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monopoly India 🇮🇳</title>
+<meta name="description" content="Classic Monopoly with Indian cities. Mumbai and Hyderabad are the most expensive properties.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --board-bg: #cde7c8;
+    --board-border: #2c3e2e;
+    --money-green: #2c8a3d;
+    --money-green-dark: #1a5c28;
+    --red: #c0392b;
+    --blue: #2a6cb0;
+    --gold: #d4a017;
+    --shadow: 0 4px 14px rgba(0,0,0,0.18);
+
+    --brown: #8b4513;
+    --lblue: #aae0fa;
+    --pink: #d93a96;
+    --orange: #f7941d;
+    --color-red: #ed1b24;
+    --yellow: #fef200;
+    --color-green: #1fb25a;
+    --color-blue: #0072bb;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #e8f4e8 0%, #d4e8d4 100%);
+    min-height: 100vh;
+    color: #222;
+    overflow-x: hidden;
+  }
+
+  /* ===== MENU SCREEN ===== */
+  .menu-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .menu-screen h1 {
+    font-family: 'Bungee', sans-serif;
+    font-size: clamp(40px, 8vw, 80px);
+    color: var(--red);
+    text-shadow: 4px 4px 0 #fff, 6px 6px 0 var(--money-green-dark);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    line-height: 1;
+  }
+
+  .menu-screen .subtitle {
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: var(--money-green-dark);
+    font-weight: 600;
+    margin-bottom: 40px;
+    letter-spacing: 1px;
+  }
+
+  .menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .btn {
+    background: var(--money-green);
+    color: #fff;
+    border: 3px solid var(--money-green-dark);
+    padding: 16px 32px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: var(--shadow);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.22); }
+  .btn:active { transform: translateY(1px); }
+  .btn.secondary { background: #fff; color: var(--money-green-dark); }
+  .btn.red { background: var(--red); border-color: #7a1f15; }
+  .btn.blue { background: var(--blue); border-color: #16447a; }
+  .btn.disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.small { padding: 8px 16px; font-size: 14px; }
+
+  /* ===== HOW TO PLAY SCREEN ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    border: 4px solid var(--money-green-dark);
+  }
+  .modal h2 {
+    font-family: 'Bungee', sans-serif;
+    color: var(--red);
+    margin-bottom: 16px;
+    font-size: 28px;
+  }
+  .modal h3 {
+    color: var(--money-green-dark);
+    margin: 16px 0 8px 0;
+    font-size: 18px;
+  }
+  .modal p, .modal li {
+    line-height: 1.6;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  .modal ul { padding-left: 20px; margin-bottom: 12px; }
+  .modal .close-btn {
+    margin-top: 20px;
+    width: 100%;
+  }
+
+  /* ===== SETUP SCREEN ===== */
+  .setup-screen {
+    max-width: 500px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 4px solid var(--money-green-dark);
+  }
+  .setup-screen h2 {
+    font-family: 'Bungee', sans-serif;
+    color: var(--red);
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .player-count-group {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .player-count-btn {
+    padding: 16px 8px;
+    background: #f0f0f0;
+    border: 3px solid #ccc;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 18px;
+    transition: all 0.15s;
+  }
+  .player-count-btn.selected {
+    background: var(--money-green);
+    color: #fff;
+    border-color: var(--money-green-dark);
+  }
+  .player-name-inputs {
+    margin: 16px 0;
+  }
+  .player-name-inputs input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+  }
+  .player-name-inputs input:focus {
+    outline: none;
+    border-color: var(--money-green);
+  }
+  .info-text {
+    background: #fff8e1;
+    border-left: 4px solid var(--gold);
+    padding: 12px;
+    margin: 16px 0;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #6b5300;
+  }
+
+  /* ===== GAME SCREEN ===== */
+  .game-screen {
+    display: none;
+    padding: 12px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .game-screen.active { display: block; }
+
+  .game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 20px;
+  }
+
+  @media (max-width: 1100px) {
+    .game-layout { grid-template-columns: 1fr; }
+  }
+
+  /* ===== BOARD ===== */
+  .board-wrapper {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    background: var(--board-bg);
+    border: 4px solid var(--board-border);
+    border-radius: 8px;
+    position: relative;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    grid-template-rows: repeat(11, 1fr);
+  }
+
+  .space {
+    background: #f8faf8;
+    border: 1px solid #888;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: 9px;
+    text-align: center;
+  }
+  .space:hover { background: #fff; cursor: pointer; }
+  .space.selected { box-shadow: inset 0 0 0 3px var(--gold); z-index: 2; }
+
+  .space .color-bar {
+    height: 18%;
+    width: 100%;
+    border-bottom: 1px solid #555;
+  }
+  .space .name {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px;
+    line-height: 1.1;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #222;
+  }
+  .space .price {
+    font-size: 8px;
+    padding: 1px;
+    color: #555;
+    font-weight: 600;
+  }
+
+  .space.corner {
+    background: #f8faf8;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .space.corner .name {
+    font-size: 11px;
+    padding: 4px;
+    text-align: center;
+    word-break: break-word;
+  }
+  .space.corner .icon {
+    font-size: 24px;
+    margin: 2px 0;
+  }
+
+  /* Center logo */
+  .board-center {
+    grid-column: 2 / 11;
+    grid-row: 2 / 11;
+    background: var(--board-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .board-center h1 {
+    font-family: 'Bungee', sans-serif;
+    font-size: clamp(20px, 4vw, 48px);
+    color: var(--red);
+    text-shadow: 2px 2px 0 #fff, 4px 4px 0 var(--money-green-dark);
+    text-align: center;
+    transform: rotate(-15deg);
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .board-center .flag {
+    font-size: clamp(30px, 6vw, 60px);
+  }
+  .board-center .dice-display {
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+  }
+  .die {
+    width: clamp(32px, 5vw, 56px);
+    height: clamp(32px, 5vw, 56px);
+    background: #fff;
+    border: 3px solid #222;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(18px, 3vw, 32px);
+    font-weight: 800;
+    box-shadow: var(--shadow);
+  }
+  .die.rolling { animation: shake 0.5s; }
+  @keyframes shake {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-10deg) translateY(-3px); }
+    75% { transform: rotate(10deg) translateY(3px); }
+  }
+
+  /* Player tokens */
+  .token {
+    position: absolute;
+    width: 5%;
+    height: 5%;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    z-index: 5;
+    transition: top 0.4s ease-out, left 0.4s ease-out;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 0 2px rgba(0,0,0,0.7);
+  }
+
+  /* Property ownership indicator */
+  .ownership-bar {
+    position: absolute;
+    height: 6px;
+    width: 100%;
+    bottom: 0;
+    left: 0;
+  }
+
+  /* ===== SIDE PANEL ===== */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border: 2px solid #ddd;
+  }
+
+  .current-player-card {
+    border: 4px solid var(--gold);
+    background: linear-gradient(135deg, #fff8dc, #fff);
+  }
+  .current-player-card .label {
+    font-size: 12px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .current-player-card .name {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .current-player-card .money {
+    font-size: 20px;
+    color: var(--money-green-dark);
+    font-weight: 700;
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .player-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: #f8f8f8;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .player-row.bankrupt {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+  .player-row .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+  }
+  .player-row .pname {
+    flex-grow: 1;
+    font-weight: 600;
+  }
+  .player-row .pmoney {
+    color: var(--money-green-dark);
+    font-weight: 700;
+  }
+  .player-row.current {
+    background: #fff8dc;
+    border: 2px solid var(--gold);
+  }
+  .player-row .bot-tag {
+    font-size: 10px;
+    background: #555;
+    color: #fff;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  /* ===== LOG ===== */
+  .log {
+    max-height: 220px;
+    overflow-y: auto;
+    background: #fafafa;
+    color: #333;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #e0e0e0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .log::-webkit-scrollbar { width: 6px; }
+  .log::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+  .log .entry {
+    padding: 5px 0;
+    border-bottom: 1px solid #efefef;
+  }
+  .log .entry:last-child { border-bottom: none; }
+  .log .entry.action { color: #2a6cb0; }
+  .log .entry.money { color: var(--money-green-dark); font-weight: 600; }
+  .log .entry.bad { color: var(--red); }
+  .log .entry.system { color: #999; font-size: 12px; }
+
+  /* ===== PROMPT MODAL ===== */
+  .prompt-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .prompt-modal.active { display: flex; }
+  .prompt-modal .modal {
+    max-width: 400px;
+    text-align: center;
+  }
+  .prompt-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .prompt-buttons .btn { flex: 1; padding: 12px; font-size: 14px; }
+
+  .property-preview {
+    border: 2px solid #222;
+    border-radius: 6px;
+    padding: 0;
+    margin: 16px auto;
+    max-width: 220px;
+    background: #f8faf8;
+    overflow: hidden;
+  }
+  .property-preview .ph-color {
+    height: 30px;
+    width: 100%;
+  }
+  .property-preview .ph-content {
+    padding: 12px;
+    text-align: center;
+  }
+  .property-preview .ph-name {
+    font-weight: 800;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .property-preview .ph-price {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 8px;
+  }
+  .property-preview .ph-rent {
+    font-size: 12px;
+    color: #666;
+  }
+
+  /* ===== WIN SCREEN ===== */
+  .win-screen { text-align: center; padding: 30px; }
+  .win-screen h2 {
+    font-family: 'Bungee', sans-serif;
+    font-size: 36px;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .win-screen .winner-name {
+    font-size: 28px;
+    color: var(--money-green-dark);
+    font-weight: 800;
+    margin: 12px 0;
+  }
+  .win-screen .trophy { font-size: 80px; margin: 20px 0; }
+
+  /* Mobile tweaks */
+  @media (max-width: 600px) {
+    .space { font-size: 7px; }
+    .space .name { font-size: 7px; }
+    .space .price { font-size: 6px; }
+    .space.corner .name { font-size: 9px; }
+    .space.corner .icon { font-size: 18px; }
+    .game-screen { padding: 6px; }
+    .panel-card { padding: 12px; }
+    .current-player-card .name { font-size: 18px; }
+    .current-player-card .money { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== MENU SCREEN ===== -->
+<div id="menuScreen" class="menu-screen">
+  <h1>MONOPOLY<br>INDIA 🇮🇳</h1>
+  <p class="subtitle">// the classic game with Indian cities</p>
+  <div class="menu-buttons">
+    <button class="btn" onclick="showSetup()">Start Game</button>
+    <button class="btn secondary" onclick="showHowToPlay()">How to Play</button>
+  </div>
+  <p style="margin-top: 40px; font-size: 13px; color: #888;">Built by Sai Sumanth Chintalapati · <a href="https://github.com/schin57-hub" style="color:#888;">github</a></p>
+</div>
+
+<!-- ===== HOW TO PLAY MODAL ===== -->
+<div id="howToPlayModal" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <h2>📖 How to Play</h2>
+    <h3>🎯 Goal</h3>
+    <p>Be the last player not bankrupt. Buy properties, collect rent, force opponents into bankruptcy.</p>
+
+    <h3>🎲 Each turn</h3>
+    <ul>
+      <li>Click <strong>Roll Dice</strong> to roll 2 dice and move that many spaces.</li>
+      <li>Roll doubles? You roll again. (3 doubles in a row → Jail!)</li>
+      <li>Land on a property no one owns → buy it or skip.</li>
+      <li>Land on someone else's property → pay them rent.</li>
+      <li>Click <strong>End Turn</strong> when done.</li>
+    </ul>
+
+    <h3>💰 Money</h3>
+    <ul>
+      <li>Everyone starts with <strong>₹15,000</strong>.</li>
+      <li>Pass GO → collect <strong>₹2,000</strong>.</li>
+      <li>Run out of money → bankrupt, you're out.</li>
+    </ul>
+
+    <h3>🏙️ Properties</h3>
+    <p>Properties are grouped by color (cheap brown → expensive blue). <strong>Mumbai and Hyderabad</strong> (blue) are the most valuable. Own all properties of one color = <strong>double rent!</strong></p>
+
+    <h3>🚔 Jail</h3>
+    <p>Roll doubles to escape, or pay ₹500 on your next turn.</p>
+
+    <h3>🤖 Bots</h3>
+    <p>Bots play automatically. They buy properties when they can afford it, and they take their turns instantly.</p>
+
+    <button class="btn close-btn" onclick="hideHowToPlay()">Got it, let's play!</button>
+  </div>
+</div>
+
+<!-- ===== SETUP SCREEN ===== -->
+<div id="setupScreen" class="setup-screen" style="display:none;">
+  <h2>Game Setup</h2>
+  <p style="text-align:center; margin-bottom:12px; color:#666;">How many <strong>human</strong> players?</p>
+  <div class="player-count-group">
+    <button class="player-count-btn" data-count="1" onclick="setHumanCount(1)">1</button>
+    <button class="player-count-btn" data-count="2" onclick="setHumanCount(2)">2</button>
+    <button class="player-count-btn" data-count="3" onclick="setHumanCount(3)">3</button>
+    <button class="player-count-btn" data-count="4" onclick="setHumanCount(4)">4</button>
+  </div>
+  <div class="info-text" id="botInfo">Game always has 4 players. Bots fill the empty spots.</div>
+  <div class="player-name-inputs" id="playerNameInputs"></div>
+  <div style="display:flex; gap:12px;">
+    <button class="btn secondary" onclick="backToMenu()">← Back</button>
+    <button class="btn" onclick="startGame()" style="flex:1;">Start Game →</button>
+  </div>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="gameScreen" class="game-screen">
+  <div class="game-layout">
+    <div>
+      <div class="board-wrapper" id="board"></div>
+    </div>
+
+    <div class="side-panel">
+      <div class="panel-card current-player-card">
+        <div class="label">Current Turn</div>
+        <div class="name" id="currentName"></div>
+        <div class="money" id="currentMoney"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="actions" id="actionButtons"></div>
+      </div>
+
+      <div class="panel-card">
+        <div style="font-weight:700; margin-bottom:8px; font-size:14px;">All Players</div>
+        <div class="player-list" id="playerList"></div>
+      </div>
+
+      <div class="panel-card">
+        <div style="font-weight:700; margin-bottom:6px; font-size:14px;">Game Log</div>
+        <div class="log" id="log"></div>
+      </div>
+
+      <button class="btn small secondary" onclick="confirmQuit()">Quit Game</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROMPT MODAL (for actions like Buy/Skip) ===== -->
+<div id="promptModal" class="prompt-modal">
+  <div class="modal" id="promptContent"></div>
+</div>
+
+<script>
+// ========================================================================
+// BOARD DEFINITION — 40 spaces, going clockwise from GO (bottom-right)
+// ========================================================================
+
+const COLORS = {
+  brown:  '#8b4513',
+  lblue:  '#aae0fa',
+  pink:   '#d93a96',
+  orange: '#f7941d',
+  red:    '#ed1b24',
+  yellow: '#fef200',
+  green:  '#1fb25a',
+  blue:   '#0072bb',
+};
+
+// Each space: {type, name, ...}
+// type: 'corner', 'property', 'railroad', 'utility', 'chance', 'treasury', 'tax'
+const BOARD = [
+  // 0 - GO (corner, bottom-right)
+  { type: 'corner', name: 'START', icon: '➡️' },
+
+  // Brown
+  { type: 'property', name: 'Patna', price: 600, rent: 20, group: 'brown', color: COLORS.brown },
+  { type: 'treasury', name: 'Treasury', icon: '💰' },
+  { type: 'property', name: 'Ranchi', price: 600, rent: 40, group: 'brown', color: COLORS.brown },
+  { type: 'tax', name: 'Income Tax', amount: 2000, icon: '💸' },
+
+  // Railroad
+  { type: 'railroad', name: 'Rajdhani Express', price: 2000, rent: 250, icon: '🚂' },
+
+  // Light Blue
+  { type: 'property', name: 'Bhopal', price: 1000, rent: 60, group: 'lblue', color: COLORS.lblue },
+  { type: 'chance', name: 'Chance', icon: '❓' },
+  { type: 'property', name: 'Indore', price: 1000, rent: 60, group: 'lblue', color: COLORS.lblue },
+  { type: 'property', name: 'Nagpur', price: 1200, rent: 80, group: 'lblue', color: COLORS.lblue },
+
+  // 10 - JAIL (corner, bottom-left)
+  { type: 'corner', name: 'JAIL', icon: '🚔' },
+
+  // Pink
+  { type: 'property', name: 'Jaipur', price: 1400, rent: 100, group: 'pink', color: COLORS.pink },
+  { type: 'utility', name: 'Reliance Power', price: 1500, icon: '⚡' },
+  { type: 'property', name: 'Lucknow', price: 1400, rent: 100, group: 'pink', color: COLORS.pink },
+  { type: 'property', name: 'Kanpur', price: 1600, rent: 120, group: 'pink', color: COLORS.pink },
+
+  // Railroad
+  { type: 'railroad', name: 'Vande Bharat', price: 2000, rent: 250, icon: '🚂' },
+
+  // Orange
+  { type: 'property', name: 'Ahmedabad', price: 1800, rent: 140, group: 'orange', color: COLORS.orange },
+  { type: 'treasury', name: 'Treasury', icon: '💰' },
+  { type: 'property', name: 'Pune', price: 1800, rent: 140, group: 'orange', color: COLORS.orange },
+  { type: 'property', name: 'Surat', price: 2000, rent: 160, group: 'orange', color: COLORS.orange },
+
+  // 20 - FREE PARKING (corner, top-left)
+  { type: 'corner', name: 'FREE PARKING', icon: '🅿️' },
+
+  // Red
+  { type: 'property', name: 'Kolkata', price: 2200, rent: 180, group: 'red', color: COLORS.red },
+  { type: 'chance', name: 'Chance', icon: '❓' },
+  { type: 'property', name: 'Chennai', price: 2200, rent: 180, group: 'red', color: COLORS.red },
+  { type: 'property', name: 'Bangalore', price: 2400, rent: 200, group: 'red', color: COLORS.red },
+
+  // Railroad
+  { type: 'railroad', name: 'Shatabdi Express', price: 2000, rent: 250, icon: '🚂' },
+
+  // Yellow
+  { type: 'property', name: 'Delhi (CP)', price: 2600, rent: 220, group: 'yellow', color: COLORS.yellow },
+  { type: 'property', name: 'Gurgaon', price: 2600, rent: 220, group: 'yellow', color: COLORS.yellow },
+  { type: 'utility', name: 'Airtel Network', price: 1500, icon: '📡' },
+  { type: 'property', name: 'Noida', price: 2800, rent: 240, group: 'yellow', color: COLORS.yellow },
+
+  // 30 - GO TO JAIL (corner, top-right)
+  { type: 'corner', name: 'GO TO JAIL', icon: '👮' },
+
+  // Green
+  { type: 'property', name: 'Goa', price: 3000, rent: 260, group: 'green', color: COLORS.green },
+  { type: 'property', name: 'Bandra', price: 3000, rent: 260, group: 'green', color: COLORS.green },
+  { type: 'treasury', name: 'Treasury', icon: '💰' },
+  { type: 'property', name: 'Chennai OMR', price: 3200, rent: 280, group: 'green', color: COLORS.green },
+
+  // Railroad
+  { type: 'railroad', name: 'Duronto Express', price: 2000, rent: 250, icon: '🚂' },
+
+  // Chance
+  { type: 'chance', name: 'Chance', icon: '❓' },
+
+  // BLUE — most expensive (Hyderabad + Mumbai)
+  { type: 'property', name: 'Hyderabad', price: 3500, rent: 350, group: 'blue', color: COLORS.blue },
+  { type: 'tax', name: 'GST', amount: 750, icon: '💸' },
+  { type: 'property', name: 'Mumbai', price: 4000, rent: 500, group: 'blue', color: COLORS.blue },
+];
+
+// ========================================================================
+// CHANCE / TREASURY CARDS (India-flavored)
+// ========================================================================
+
+const CHANCE_CARDS = [
+  { text: "🏏 Bet on IPL paid off — collect ₹2,000", money: +2000 },
+  { text: "🚦 Stuck in Bangalore traffic — pay ₹500", money: -500 },
+  { text: "🎁 Diwali bonus from employer — collect ₹1,500", money: +1500 },
+  { text: "💍 Cousin's wedding gift — pay ₹1,000", money: -1000 },
+  { text: "📈 Sensex hit a new high — collect ₹2,500", money: +2500 },
+  { text: "🚔 Caught jaywalking — pay ₹300", money: -300 },
+  { text: "🎓 Won a college scholarship — collect ₹3,000", money: +3000 },
+  { text: "🍱 Foodie tax — order too much Zomato, pay ₹700", money: -700 },
+];
+
+const TREASURY_CARDS = [
+  { text: "🏦 SIP returns matured — collect ₹1,500", money: +1500 },
+  { text: "🛒 Electricity bill due — pay ₹400", money: -400 },
+  { text: "💳 Tax refund from CA — collect ₹1,200", money: +1200 },
+  { text: "🏥 Hospital visit — pay ₹2,000", money: -2000 },
+  { text: "🎂 Family birthday — collect ₹500 from everyone", money: 'gift_500' },
+  { text: "🚖 Used Ola/Uber too much — pay ₹600", money: -600 },
+  { text: "💎 Inherited gold from grandma — collect ₹2,500", money: +2500 },
+];
+
+// ========================================================================
+// GAME STATE
+// ========================================================================
+
+const PLAYER_COLORS = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6'];
+const STARTING_MONEY = 15000;
+const GO_BONUS = 2000;
+const JAIL_FEE = 500;
+
+let state = null;
+let humanCount = 1;
+
+function newState(playerNames, humanFlags) {
+  return {
+    players: playerNames.map((name, i) => ({
+      id: i,
+      name: name,
+      color: PLAYER_COLORS[i],
+      isHuman: humanFlags[i],
+      position: 0,
+      money: STARTING_MONEY,
+      properties: [],
+      inJail: false,
+      jailTurns: 0,
+      bankrupt: false,
+    })),
+    propertyOwners: {}, // boardIndex -> playerId
+    currentTurn: 0,
+    diceRoll: [1, 1],
+    doublesCount: 0,
+    hasRolled: false,
+    selectedSpace: null,
+  };
+}
+
+// ========================================================================
+// MENU / SETUP NAVIGATION
+// ========================================================================
+
+function showHowToPlay() {
+  document.getElementById('howToPlayModal').style.display = 'flex';
+}
+function hideHowToPlay() {
+  document.getElementById('howToPlayModal').style.display = 'none';
+}
+
+function showSetup() {
+  document.getElementById('menuScreen').style.display = 'none';
+  document.getElementById('setupScreen').style.display = 'block';
+  setHumanCount(1);
+}
+
+function backToMenu() {
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('menuScreen').style.display = 'flex';
+}
+
+function setHumanCount(n) {
+  humanCount = n;
+  document.querySelectorAll('.player-count-btn').forEach(b => {
+    b.classList.toggle('selected', parseInt(b.dataset.count) === n);
+  });
+  const bots = 4 - n;
+  document.getElementById('botInfo').innerHTML =
+    `<strong>${n}</strong> human player${n>1?'s':''} + <strong>${bots}</strong> bot${bots!==1?'s':''} = 4 players total.`;
+
+  const inputs = document.getElementById('playerNameInputs');
+  inputs.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = `Player ${i + 1} name`;
+    input.value = i === 0 ? '' : `Player ${i + 1}`;
+    input.id = `pname-${i}`;
+    inputs.appendChild(input);
+  }
+}
+
+function startGame() {
+  const names = [];
+  const flags = [];
+  for (let i = 0; i < humanCount; i++) {
+    const v = document.getElementById(`pname-${i}`).value.trim();
+    names.push(v || `Player ${i + 1}`);
+    flags.push(true);
+  }
+  const botNames = ['Bot Raj', 'Bot Priya', 'Bot Arjun'];
+  for (let i = humanCount; i < 4; i++) {
+    names.push(botNames[i - humanCount]);
+    flags.push(false);
+  }
+  state = newState(names, flags);
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('gameScreen').classList.add('active');
+  renderBoard();
+  renderSidePanel();
+  log('🎲 Game started! ' + state.players[0].name + ' goes first.', 'system');
+  refreshActions();
+  // If first player is a bot, kick off the bot turn
+  setTimeout(maybeBotTurn, 800);
+}
+
+function confirmQuit() {
+  if (confirm('Quit the current game? Progress will be lost.')) {
+    location.reload();
+  }
+}
+
+// ========================================================================
+// BOARD RENDERING
+// ========================================================================
+
+// Map board index → CSS grid position (row, col) in 11x11 grid
+function indexToGrid(i) {
+  if (i === 0)  return { row: 11, col: 11 };  // bottom-right GO
+  if (i < 10)   return { row: 11, col: 11 - i }; // bottom row, right to left
+  if (i === 10) return { row: 11, col: 1 };    // bottom-left JAIL
+  if (i < 20)   return { row: 21 - i, col: 1 }; // left column, bottom to top
+  if (i === 20) return { row: 1, col: 1 };     // top-left FREE PARKING
+  if (i < 30)   return { row: 1, col: i - 19 }; // top row, left to right
+  if (i === 30) return { row: 1, col: 11 };    // top-right GO TO JAIL
+  return { row: i - 29, col: 11 };             // right column, top to bottom
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+
+  BOARD.forEach((space, i) => {
+    const { row, col } = indexToGrid(i);
+    const el = document.createElement('div');
+    el.className = 'space';
+    el.style.gridRow = row;
+    el.style.gridColumn = col;
+    el.dataset.index = i;
+    el.onclick = () => selectSpace(i);
+
+    if (space.type === 'corner') {
+      el.classList.add('corner');
+      el.innerHTML = `<div class="icon">${space.icon}</div><div class="name">${space.name}</div>`;
+    } else if (space.type === 'property') {
+      el.innerHTML = `
+        <div class="color-bar" style="background:${space.color};"></div>
+        <div class="name">${space.name}</div>
+        <div class="price">₹${space.price}</div>
+      `;
+    } else if (space.type === 'railroad' || space.type === 'utility') {
+      el.innerHTML = `
+        <div class="name" style="margin-top:6px;">${space.icon}<br>${space.name}</div>
+        <div class="price">₹${space.price}</div>
+      `;
+    } else if (space.type === 'tax') {
+      el.innerHTML = `
+        <div class="name">${space.icon}<br>${space.name}</div>
+        <div class="price">Pay ₹${space.amount}</div>
+      `;
+    } else if (space.type === 'chance' || space.type === 'treasury') {
+      el.innerHTML = `<div class="name" style="font-size:18px;">${space.icon}<br><span style="font-size:9px;">${space.name}</span></div>`;
+    }
+
+    board.appendChild(el);
+  });
+
+  // Center logo
+  const center = document.createElement('div');
+  center.className = 'board-center';
+  center.innerHTML = `
+    <h1>MONOPOLY<br>INDIA</h1>
+    <div class="flag">🇮🇳</div>
+    <div class="dice-display">
+      <div class="die" id="die1">⚀</div>
+      <div class="die" id="die2">⚀</div>
+    </div>
+  `;
+  board.appendChild(center);
+
+  // Render player tokens
+  renderTokens();
+  renderOwnership();
+}
+
+function renderTokens() {
+  // Remove existing
+  document.querySelectorAll('.token').forEach(t => t.remove());
+  const board = document.getElementById('board');
+  const cellW = 100 / 11; // Each grid cell is 1/11 of board width = 9.09%
+  const cellH = 100 / 11;
+
+  state.players.forEach((p, i) => {
+    if (p.bankrupt) return;
+    const { row, col } = indexToGrid(p.position);
+    const token = document.createElement('div');
+    token.className = 'token';
+    token.style.background = p.color;
+    token.textContent = (i + 1);
+    // Place token in top-left of cell, then nudge by small offsets so 4 tokens fit in same cell
+    // Token is 5% wide. Cell is 9% wide. So we have ~4% of room. Use small offsets.
+    const offsetX = (i % 2) * (cellW * 0.45); // 0 or ~4.1% of board
+    const offsetY = Math.floor(i / 2) * (cellH * 0.45);
+    token.style.top = `calc(${(row - 1) * cellH + 0.5}% + ${offsetY}%)`;
+    token.style.left = `calc(${(col - 1) * cellW + 0.5}% + ${offsetX}%)`;
+    board.appendChild(token);
+  });
+}
+
+function renderOwnership() {
+  // Add ownership bars to owned properties
+  document.querySelectorAll('.ownership-bar').forEach(b => b.remove());
+  Object.entries(state.propertyOwners).forEach(([idx, ownerId]) => {
+    const spaceEl = document.querySelector(`.space[data-index="${idx}"]`);
+    if (!spaceEl) return;
+    const owner = state.players[ownerId];
+    const bar = document.createElement('div');
+    bar.className = 'ownership-bar';
+    bar.style.background = owner.color;
+    spaceEl.appendChild(bar);
+  });
+}
+
+function selectSpace(i) {
+  state.selectedSpace = i;
+  document.querySelectorAll('.space').forEach(s => s.classList.remove('selected'));
+  document.querySelector(`.space[data-index="${i}"]`)?.classList.add('selected');
+}
+
+// ========================================================================
+// SIDE PANEL RENDERING
+// ========================================================================
+
+function renderSidePanel() {
+  const p = state.players[state.currentTurn];
+  document.getElementById('currentName').innerHTML =
+    `<span style="display:inline-block;width:16px;height:16px;background:${p.color};border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px ${p.color}33"></span> ${p.name} ${p.isHuman ? '' : '🤖'}`;
+  document.getElementById('currentMoney').textContent = `₹${p.money.toLocaleString('en-IN')}`;
+
+  const list = document.getElementById('playerList');
+  list.innerHTML = '';
+  state.players.forEach((pl, i) => {
+    const row = document.createElement('div');
+    row.className = 'player-row';
+    if (i === state.currentTurn) row.classList.add('current');
+    if (pl.bankrupt) row.classList.add('bankrupt');
+    row.innerHTML = `
+      <div class="dot" style="background:${pl.color};"></div>
+      <span class="pname">${pl.name}</span>
+      ${pl.isHuman ? '' : '<span class="bot-tag">BOT</span>'}
+      <span class="pmoney">₹${pl.money.toLocaleString('en-IN')}</span>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function refreshActions() {
+  const p = state.players[state.currentTurn];
+  const actions = document.getElementById('actionButtons');
+  actions.innerHTML = '';
+
+  if (!p.isHuman) {
+    actions.innerHTML = '<div style="text-align:center; padding:10px; color:#888;">🤖 Bot is thinking...</div>';
+    return;
+  }
+
+  if (p.inJail) {
+    if (!state.hasRolled) {
+      const payBtn = document.createElement('button');
+      payBtn.className = 'btn red';
+      payBtn.textContent = `Pay ₹${JAIL_FEE} to leave jail`;
+      payBtn.onclick = () => payJailFee();
+      actions.appendChild(payBtn);
+
+      const rollBtn = document.createElement('button');
+      rollBtn.className = 'btn';
+      rollBtn.textContent = '🎲 Roll for Doubles';
+      rollBtn.onclick = () => rollDice();
+      actions.appendChild(rollBtn);
+    } else {
+      const endBtn = document.createElement('button');
+      endBtn.className = 'btn secondary';
+      endBtn.textContent = 'End Turn';
+      endBtn.onclick = () => endTurn();
+      actions.appendChild(endBtn);
+    }
+    return;
+  }
+
+  if (!state.hasRolled) {
+    const rollBtn = document.createElement('button');
+    rollBtn.className = 'btn';
+    rollBtn.textContent = '🎲 Roll Dice';
+    rollBtn.onclick = () => rollDice();
+    actions.appendChild(rollBtn);
+  } else {
+    const endBtn = document.createElement('button');
+    endBtn.className = 'btn secondary';
+    endBtn.textContent = 'End Turn';
+    endBtn.onclick = () => endTurn();
+    actions.appendChild(endBtn);
+  }
+}
+
+// ========================================================================
+// GAME LOGIC
+// ========================================================================
+
+function log(msg, cls = '') {
+  const logEl = document.getElementById('log');
+  const entry = document.createElement('div');
+  entry.className = 'entry ' + cls;
+  entry.innerHTML = msg;
+  logEl.appendChild(entry);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function rollDice() {
+  const p = state.players[state.currentTurn];
+  state.diceRoll = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+  const [d1, d2] = state.diceRoll;
+  const total = d1 + d2;
+  const isDoubles = d1 === d2;
+
+  // Update dice display
+  const dieFaces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+  const d1el = document.getElementById('die1');
+  const d2el = document.getElementById('die2');
+  d1el.textContent = dieFaces[d1-1];
+  d2el.textContent = dieFaces[d2-1];
+  d1el.classList.add('rolling');
+  d2el.classList.add('rolling');
+  setTimeout(() => { d1el.classList.remove('rolling'); d2el.classList.remove('rolling'); }, 500);
+
+  log(`${p.name} rolled ${d1} + ${d2} = <strong>${total}</strong>${isDoubles ? ' (doubles!)' : ''}`, 'action');
+
+  // Jail handling
+  if (p.inJail) {
+    if (isDoubles) {
+      log(`${p.name} rolled doubles and escapes jail!`, 'money');
+      p.inJail = false;
+      p.jailTurns = 0;
+      movePlayer(p, total, false);
+    } else {
+      p.jailTurns++;
+      log(`${p.name} stays in jail (turn ${p.jailTurns}/3).`, 'bad');
+      if (p.jailTurns >= 3) {
+        log(`${p.name} forced to pay ₹${JAIL_FEE} after 3 failed attempts.`, 'bad');
+        p.money -= JAIL_FEE;
+        p.inJail = false;
+        p.jailTurns = 0;
+        movePlayer(p, total, false);
+      }
+      state.hasRolled = true;
+      renderSidePanel();
+      refreshActions();
+    }
+    return;
+  }
+
+  if (isDoubles) {
+    state.doublesCount++;
+    if (state.doublesCount >= 3) {
+      log(`${p.name} rolled 3 doubles in a row — straight to jail!`, 'bad');
+      sendToJail(p);
+      state.hasRolled = true;
+      renderSidePanel();
+      refreshActions();
+      return;
+    }
+  } else {
+    state.doublesCount = 0;
+  }
+
+  movePlayer(p, total, isDoubles);
+}
+
+function movePlayer(player, steps, wasDoubles) {
+  const oldPos = player.position;
+  let newPos = (oldPos + steps) % 40;
+
+  // Passed GO?
+  if (newPos < oldPos || (steps > 0 && oldPos + steps >= 40)) {
+    player.money += GO_BONUS;
+    log(`${player.name} passed START → collected ₹${GO_BONUS}`, 'money');
+  }
+
+  player.position = newPos;
+  renderTokens();
+  renderSidePanel();
+
+  // Handle landing
+  setTimeout(() => handleLanding(player, wasDoubles), 900);
+}
+
+function handleLanding(player, wasDoubles) {
+  const space = BOARD[player.position];
+  selectSpace(player.position);
+  log(`${player.name} landed on <strong>${space.name}</strong>.`);
+
+  if (space.type === 'property' || space.type === 'railroad' || space.type === 'utility') {
+    const ownerId = state.propertyOwners[player.position];
+    if (ownerId === undefined) {
+      // Unowned - offer to buy
+      if (player.money >= space.price) {
+        if (player.isHuman) {
+          showBuyPrompt(player, space);
+        } else {
+          // Bot decision: buy if can afford and money buffer ok
+          if (player.money > space.price + 1500) {
+            buyProperty(player, space);
+            finalizeTurnAction(player, wasDoubles);
+          } else {
+            log(`🤖 ${player.name} decided not to buy (saving money).`, 'system');
+            finalizeTurnAction(player, wasDoubles);
+          }
+        }
+      } else {
+        log(`${player.name} can't afford ${space.name} (₹${space.price}).`, 'bad');
+        finalizeTurnAction(player, wasDoubles);
+      }
+    } else if (ownerId !== player.id) {
+      // Pay rent
+      const owner = state.players[ownerId];
+      const rent = calculateRent(player.position, ownerId);
+      payMoney(player, owner, rent);
+      finalizeTurnAction(player, wasDoubles);
+    } else {
+      log(`${player.name} owns this property — free stay.`, 'system');
+      finalizeTurnAction(player, wasDoubles);
+    }
+  } else if (space.type === 'tax') {
+    log(`${player.name} paid ${space.name} of ₹${space.amount}.`, 'bad');
+    player.money -= space.amount;
+    checkBankrupt(player);
+    finalizeTurnAction(player, wasDoubles);
+  } else if (space.type === 'chance') {
+    const card = CHANCE_CARDS[Math.floor(Math.random() * CHANCE_CARDS.length)];
+    applyCard(player, card, 'Chance');
+    finalizeTurnAction(player, wasDoubles);
+  } else if (space.type === 'treasury') {
+    const card = TREASURY_CARDS[Math.floor(Math.random() * TREASURY_CARDS.length)];
+    applyCard(player, card, 'Treasury');
+    finalizeTurnAction(player, wasDoubles);
+  } else if (space.type === 'corner') {
+    if (space.name === 'GO TO JAIL') {
+      log(`${player.name} sent to jail!`, 'bad');
+      sendToJail(player);
+    } else {
+      log(`${player.name} resting on ${space.name}.`, 'system');
+    }
+    finalizeTurnAction(player, wasDoubles);
+  }
+}
+
+function applyCard(player, card, source) {
+  log(`📜 ${source}: ${card.text}`, 'action');
+  if (typeof card.money === 'number') {
+    if (card.money > 0) {
+      player.money += card.money;
+    } else {
+      player.money += card.money;
+      checkBankrupt(player);
+    }
+  } else if (card.money === 'gift_500') {
+    // Birthday: every other player gives this player 500
+    state.players.forEach(other => {
+      if (other.id !== player.id && !other.bankrupt) {
+        const amt = Math.min(500, other.money);
+        other.money -= amt;
+        player.money += amt;
+      }
+    });
+  }
+  renderSidePanel();
+}
+
+function buyProperty(player, space) {
+  player.money -= space.price;
+  player.properties.push(player.position);
+  state.propertyOwners[player.position] = player.id;
+  log(`${player.name} bought <strong>${space.name}</strong> for ₹${space.price}.`, 'money');
+  renderOwnership();
+  renderSidePanel();
+}
+
+function calculateRent(position, ownerId) {
+  const space = BOARD[position];
+  const owner = state.players[ownerId];
+  let rent = space.rent || 0;
+
+  if (space.type === 'property') {
+    // Owns whole color group?
+    const groupSpaces = BOARD
+      .map((s, i) => ({ s, i }))
+      .filter(({ s }) => s.type === 'property' && s.group === space.group);
+    const ownsAll = groupSpaces.every(({ i }) => state.propertyOwners[i] === ownerId);
+    if (ownsAll) rent *= 2;
+  } else if (space.type === 'railroad') {
+    // Rent = 250 × number of railroads owned
+    const count = owner.properties.filter(i => BOARD[i].type === 'railroad').length;
+    rent = 125 * Math.pow(2, count - 1); // 125, 250, 500, 1000
+  } else if (space.type === 'utility') {
+    // Rent = 4× dice roll if 1 utility, 10× if both
+    const count = owner.properties.filter(i => BOARD[i].type === 'utility').length;
+    const diceTotal = state.diceRoll[0] + state.diceRoll[1];
+    rent = diceTotal * (count === 1 ? 4 : 10) * 100;
+  }
+  return rent;
+}
+
+function payMoney(payer, receiver, amount) {
+  const actualPay = Math.min(payer.money, amount);
+  payer.money -= actualPay;
+  receiver.money += actualPay;
+  log(`${payer.name} paid ₹${actualPay} rent to ${receiver.name}.`, 'bad');
+  checkBankrupt(payer);
+  renderSidePanel();
+}
+
+function checkBankrupt(player) {
+  if (player.money < 0) {
+    player.money = 0;
+    player.bankrupt = true;
+    // Release properties
+    player.properties.forEach(i => delete state.propertyOwners[i]);
+    player.properties = [];
+    log(`💀 ${player.name} is BANKRUPT and out of the game!`, 'bad');
+    renderOwnership();
+    renderTokens();
+    checkGameOver();
+  }
+}
+
+function checkGameOver() {
+  const alive = state.players.filter(p => !p.bankrupt);
+  if (alive.length === 1) {
+    const winner = alive[0];
+    setTimeout(() => showWinScreen(winner), 600);
+    return true;
+  }
+  return false;
+}
+
+function sendToJail(player) {
+  player.position = 10;
+  player.inJail = true;
+  player.jailTurns = 0;
+  state.doublesCount = 0;
+  renderTokens();
+}
+
+function payJailFee() {
+  const p = state.players[state.currentTurn];
+  if (p.money < JAIL_FEE) {
+    alert("Can't afford jail fee!");
+    return;
+  }
+  p.money -= JAIL_FEE;
+  p.inJail = false;
+  p.jailTurns = 0;
+  log(`${p.name} paid ₹${JAIL_FEE} to leave jail.`, 'bad');
+  renderSidePanel();
+  // After paying, they roll normally
+  refreshActions();
+}
+
+function finalizeTurnAction(player, wasDoubles) {
+  state.hasRolled = true;
+  if (wasDoubles && !player.inJail && !player.bankrupt) {
+    log(`${player.name} rolls again (doubles).`, 'system');
+    state.hasRolled = false;
+  }
+  renderSidePanel();
+  refreshActions();
+  if (!player.isHuman && !player.bankrupt) {
+    // Slow bot down so player can follow what's happening
+    setTimeout(() => {
+      if (state.hasRolled) endTurn();
+      else rollDice();
+    }, 2200);
+  }
+}
+
+function endTurn() {
+  state.hasRolled = false;
+  state.doublesCount = 0;
+  // Find next non-bankrupt player
+  let next = (state.currentTurn + 1) % state.players.length;
+  while (state.players[next].bankrupt) {
+    next = (next + 1) % state.players.length;
+  }
+  state.currentTurn = next;
+  log(`— ${state.players[next].name}'s turn —`, 'system');
+  renderSidePanel();
+  refreshActions();
+  setTimeout(maybeBotTurn, 1500);
+}
+
+function maybeBotTurn() {
+  const p = state.players[state.currentTurn];
+  if (!p.isHuman && !p.bankrupt) {
+    if (p.inJail) {
+      // Bot decision: pay if can afford comfortably, else try doubles
+      if (p.money > 3000) {
+        payJailFee();
+      }
+      setTimeout(() => rollDice(), 1200);
+    } else {
+      rollDice();
+    }
+  }
+}
+
+// ========================================================================
+// PROMPTS (buy/skip)
+// ========================================================================
+
+function showBuyPrompt(player, space) {
+  const modal = document.getElementById('promptModal');
+  const content = document.getElementById('promptContent');
+  const colorBar = space.color ? `<div class="ph-color" style="background:${space.color};"></div>` :
+                                  `<div class="ph-color" style="background:#888;"></div>`;
+  content.innerHTML = `
+    <h2>🏠 Buy ${space.name}?</h2>
+    <div class="property-preview">
+      ${colorBar}
+      <div class="ph-content">
+        <div class="ph-name">${space.name}</div>
+        <div class="ph-price">Price: ₹${space.price}</div>
+        ${space.rent ? `<div class="ph-rent">Rent: ₹${space.rent}</div>` : ''}
+      </div>
+    </div>
+    <p>You have <strong>₹${player.money.toLocaleString('en-IN')}</strong></p>
+    <div class="prompt-buttons">
+      <button class="btn secondary" onclick="declineBuy()">Skip</button>
+      <button class="btn" onclick="confirmBuy()">Buy ₹${space.price}</button>
+    </div>
+  `;
+  modal.classList.add('active');
+}
+
+function confirmBuy() {
+  const p = state.players[state.currentTurn];
+  const space = BOARD[p.position];
+  buyProperty(p, space);
+  closePrompt();
+  finalizeTurnAction(p, state.diceRoll[0] === state.diceRoll[1]);
+}
+
+function declineBuy() {
+  const p = state.players[state.currentTurn];
+  log(`${p.name} skipped buying.`, 'system');
+  closePrompt();
+  finalizeTurnAction(p, state.diceRoll[0] === state.diceRoll[1]);
+}
+
+function closePrompt() {
+  document.getElementById('promptModal').classList.remove('active');
+}
+
+function showWinScreen(winner) {
+  const modal = document.getElementById('promptModal');
+  const content = document.getElementById('promptContent');
+  content.innerHTML = `
+    <div class="win-screen">
+      <h2>🏆 GAME OVER</h2>
+      <div class="trophy">🏆</div>
+      <p>The winner is...</p>
+      <div class="winner-name" style="color:${winner.color}">${winner.name}!</div>
+      <p>Final balance: <strong>₹${winner.money.toLocaleString('en-IN')}</strong></p>
+      <button class="btn" onclick="location.reload()" style="margin-top:20px; width:100%;">Play Again</button>
+    </div>
+  `;
+  modal.classList.add('active');
+}
+</script>
+
+</body>
+</html>
